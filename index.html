@@ -95,13 +95,13 @@ function reset(){
 }
 function renderEntity(e){
  const p=pos(e);if(!p)return null;const d=document.createElement("div");d.className="entity "+e.kind+(e.id===selected?" selected":"");d.dataset.id=e.id;d.style.cssText="left:"+(p.x*64)+"px;bottom:"+(p.y*64)+"px;z-index:"+(component(e,"RenderLayer")?.layer||5);
- if(e.kind==="humanoid"){const limbs=component(e,"Humanoid").limbs;for(const id of ["left_leg","right_leg","torso","left_arm","right_arm","head"]){const l=limbs[id];if(!l||l.health<=0)continue;const wrap=textureNode(l.sprite);wrap.className="limb "+id;const img=wrap.querySelector("img");if(img)img.style.cssText="position:absolute;inset:0;width:64px;height:64px;object-fit:contain";d.append(wrap)}}
+ if(e.kind==="humanoid"){const limbs=component(e,"Humanoid").limbs;for(const id of ["left_leg","right_leg","torso","left_arm","right_arm","head"]){const l=limbs[id];if(!l||l.health<=0)continue;const wrap=textureNode(l.sprite);wrap.className="limb "+id;wrap.querySelector(".sprite-fallback").style.display="none";const img=wrap.querySelector("img");if(img)img.style.cssText="position:absolute;inset:0;width:64px;height:64px;object-fit:contain";d.append(wrap)}}
  else{const wrap=textureNode(component(e,"Sprite")?.sprite||"debug_item");d.append(wrap);if(e.kind==="structure")wrap.style.display="none"}
  d.oncontextmenu=ev=>{ev.preventDefault();ev.stopPropagation();entityMenu(ev,e.id)};if(e.kind==="item")d.onclick=ev=>{ev.stopPropagation();pickUp(e.id)};return d;
 }
 function render(){
  board.replaceChildren();for(const t of W.tiles){const d=document.createElement("div");d.className="tile"+(t.wall?" wall":"");d.dataset.x=t.x;d.dataset.y=t.y;d.style.cssText="left:"+(t.x*64)+"px;bottom:"+(t.y*64)+"px";
-  if(!t.wall){const fb=document.createElement("div");fb.style.cssText="position:absolute;inset:0;background:"+SPRITES[t.flooring].fallback;d.append(fb);const img=document.createElement("img");img.className="texture";img.src=SPRITES[t.flooring].file;img.onerror=()=>img.remove();d.append(img)}
+  if(t.wall){const fb=document.createElement("div");fb.style.cssText="position:absolute;inset:0;background:repeating-linear-gradient(135deg,#45515a 0 7px,#3c474f 7px 14px)";d.append(fb);const img=document.createElement("img");img.className="texture";img.src=SPRITES.debug_wall.file;img.onerror=()=>img.remove();d.append(img)}else{const fb=document.createElement("div");fb.style.cssText="position:absolute;inset:0;background:"+SPRITES[t.flooring].fallback;d.append(fb);const img=document.createElement("img");img.className="texture";img.src=SPRITES[t.flooring].file;img.onerror=()=>img.remove();d.append(img)}
   if(gasOverlay&&t.gas){const label=document.createElement("span");label.className="gas-label";label.textContent=pressureKPa(t.gas).toFixed(0)+" kPa";d.append(label)}
   d.oncontextmenu=ev=>{ev.preventDefault();tileMenu(ev,t.x,t.y)};d.onmouseenter=()=>hoverTile={x:t.x,y:t.y};board.append(d)
  }
