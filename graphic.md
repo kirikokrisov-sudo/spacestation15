@@ -23,7 +23,7 @@ Sprite files are loaded from **/textures/<sprite_key>.png**. Keep source canvase
 - Keep each limb in the same 32×32 coordinate space. Do not crop individual limbs to their visible bounds; transparent padding is important for alignment.
 - Limb health reaching zero hides that limb layer. Other limbs remain independently visible.
 - No separate whole-body \`human_generic.png\` is required.
-- The prototype currently draws the limb layers in the order: head, torso, left arm, right arm, left leg, right leg. If your artwork needs a different overlap order, that is a small registry/render-order adjustment.
+- The prototype draws limbs back-to-front in this order: left leg, right leg, torso, left arm, right arm, head.
 
 ### Item sprite notes
 
