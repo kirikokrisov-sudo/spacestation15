@@ -121,6 +121,20 @@ function changeHand(){const h=player();if(!h)return;const hands=component(h,"Han
 function damageHumanoid(id,amount,vitalOnly,type="blunt"){const e=W.entities.get(id),hum=e&&component(e,"Humanoid");if(!hum)return false;if(!HP_TYPES.humanoid.includes(type))throw Error("Invalid humanoid damage type.");const def=HUMANOID_DEFS[hum.definition],limbs=Object.entries(hum.limbs).filter(([n])=>!vitalOnly||def.limbs[n].vital);if(!limbs.length)return false;const base=Math.floor(amount/limbs.length),rem=amount%limbs.length;limbs.forEach(([,l],i)=>l.health=Math.max(0,l.health-base-(i<rem?1:0)));e.components.Health.hp=Math.max(0,Math.min(e.components.Health.maxHp,Object.values(hum.limbs).reduce((s,l)=>s+l.health,0)));render();log((vitalOnly?"hurt_vital":"hurt_gen")+" applied "+amount+" "+type+" damage across "+limbs.length+" limbs.");return true}
 function hurt_gen(id,amount,type){return damageHumanoid(id,Math.max(0,Math.floor(amount)),false,type||"blunt")}
 function hurt_vital(id,amount,type){return damageHumanoid(id,Math.max(0,Math.floor(amount)),true,type||"blunt")}
+function hurt_limb(id,limbId,amount,type="blunt"){
+ const e=W.entities.get(id),hum=e&&component(e,"Humanoid"),limb=hum&&hum.limbs[limbId];
+ if(!limb)return false;if(!HP_TYPES.humanoid.includes(type))throw Error("Invalid humanoid damage type.");
+ limb.health=Math.max(0,limb.health-Math.max(0,Math.floor(amount)));
+ e.components.Health.hp=Math.max(0,Object.values(hum.limbs).reduce((s,l)=>s+l.health,0));
+ render();log("hurt_limb applied "+amount+" "+type+" damage to "+limbId+".");return true;
+}
+function hurt_organ(id,organId,amount){
+ const e=W.entities.get(id),hum=e&&component(e,"Humanoid"),organ=hum&&hum.organs.find(o=>o.id===organId);
+ if(!organ||organ.health<=0)return false;
+ organ.health=Math.max(0,organ.health-Math.max(0,Math.floor(amount)));
+ if(organ.health===0)organ.destroyed=true;
+ log("Organ "+organId+" health is now "+organ.health+"/"+organ.maxHealth+".");render();return true;
+}
 function organFunctional(hum,organ){return organ.health>0&&hum.limbs[organ.limb]&&hum.limbs[organ.limb].health>0}
 /* Context menu and property editor. */
 function showMenu(ev,items){menu.replaceChildren();for(const [label,fn] of items){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{menu.style.display="none";fn()};menu.append(b)}menu.style.display="block";const r=menu.getBoundingClientRect();menu.style.left=Math.max(6,Math.min(ev.clientX,innerWidth-r.width-6))+"px";menu.style.top=Math.max(6,Math.min(ev.clientY,innerHeight-r.height-6))+"px"}
@@ -141,6 +155,6 @@ $("#pause").onclick=()=>{paused=!paused;$("#pause").textContent=paused?"Resume s
 $("#step").onclick=stepCritter;$("#gasToggle").onclick=()=>{gasOverlay=!gasOverlay;$("#gasToggle").textContent="Gas overlay: "+(gasOverlay?"on":"off");render()};
 $("#gasDisturb").onclick=()=>{const t=tileAt(3,3);t.gas.N2+=Math.floor(t.gas.N2*.5);log("Debug: injected nitrogen into tile (3,3); diffusion will re-equilibrate the room.");render()};
 $("#hurtGen").onclick=()=>{const h=player();if(h)hurt_gen(h.id,12,"blunt")};$("#hurtVital").onclick=()=>{const h=player();if(h)hurt_vital(h.id,12,"blunt")};
-window.SS15={world:W,registries:{SPRITES,COMPONENTS,HUMANOID_DEFS,HP_TYPES},gas:{diffuse:diffuseGas,pressureKPa,summary:gasSummary},damage:{hurt_gen,hurt_vital},items:{spawn:spawnItem,pickUp,dropActive},organs:{isFunctional:organFunctional}};
+window.SS15={world:W,registries:{SPRITES,COMPONENTS,HUMANOID_DEFS,HP_TYPES},gas:{diffuse:diffuseGas,pressureKPa,summary:gasSummary},damage:{hurt_gen,hurt_vital,hurt_limb,hurt_organ},items:{spawn:spawnItem,pickUp,dropActive},organs:{isFunctional:organFunctional}};
 reset();
 </script></body></html>
