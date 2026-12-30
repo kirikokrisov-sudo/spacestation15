@@ -71,7 +71,7 @@ function gasTotal(g){return g.N2+g.O2+g.CO2}
 function pressureKPa(g){return gasTotal(g)*8.314462618*GAS.TEMP_K/(GAS.VOLUME_L*1000)}
 function gasPercent(g,k){const total=gasTotal(g);return total?100*g[k]/total:0}
 function roomGas(){const sum={N2:0,O2:0,CO2:0};let cells=0;for(const t of W.tiles)if(t.gas){cells++;for(const k of Object.keys(sum))sum[k]+=t.gas[k]}return {sum,cells}}
-function gasSummary(){const r=roomGas(),s=r.sum;return {pressure:r.cells?pressureKPa(s):0,mix:"N₂ "+Math.round(gasPercent(s,"N2"))+"% · O₂ "+Math.round(gasPercent(s,"O2"))+"%"+(s.CO2?" · CO₂ "+Math.round(gasPercent(s,"CO2"))+"%":"")}}
+function gasSummary(){const r=roomGas(),s=r.sum,n=r.cells||1,avg={N2:s.N2/n,O2:s.O2/n,CO2:s.CO2/n};return {pressure:r.cells?pressureKPa(avg):0,mix:"N₂ "+Math.round(gasPercent(s,"N2"))+"% · O₂ "+Math.round(gasPercent(s,"O2"))+"%"+(s.CO2?" · CO₂ "+Math.round(gasPercent(s,"CO2"))+"%":"")}}
 /* Simultaneous integer diffusion: snapshot reads, accumulated deltas, no scan-order bias. */
 function diffuseGas(){
  const cells=W.tiles.filter(t=>t.gas),delta=new Map(cells.map(t=>[t,{N2:0,O2:0,CO2:0}]));
