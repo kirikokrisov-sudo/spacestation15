@@ -45,3 +45,18 @@ The three original prototype sprites (`debug_flooring`, `debug_wall`, `debug_cri
 2. Add the same key/path to this table.
 3. Keep the fallback defined in `SPRITES`.
 4. Use 32×32 transparent PNGs for entity layers; flooring may be opaque.
+
+
+## Update 0.3 — Damage rendering and sprite reuse
+
+- Valid PNGs now replace their fallback completely; the procedural fallback is shown only while the PNG is missing or fails to load.
+- Tiles, structures, items and humanoid layers share the same sprite-node loader. Keep reusable generic art in the existing registry rather than creating one-off sprites for damage states.
+- No separate damage sprites are required. Damaged humanoid limbs receive a procedural, deterministic noise overlay tinted by damage group:
+  - **Brute:** bright red
+  - **Burn:** dark red
+  - **Ray:** pale/dark red
+  - **Misc:** muted red
+- Overlay opacity scales with limb damage and is capped at 85%; a short red flash marks the impact itself.
+- Structures use their existing main sprite and a brief dark-red flash. No structure damage-state PNG is required.
+- Organ ejection reuses the generic debug_item sprite unless a future organ definition specifies a dedicated sprite. Each organ item carries its originating organ ID in item metadata.
+- Movement and item pickup/drop animations are generated at runtime; they do not need additional sprite frames.
