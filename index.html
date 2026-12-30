@@ -27,7 +27,7 @@ button,input,select{font:inherit;color:var(--text);background:#222b34;border:1px
 </style></head><body>
 <header><div><h1>SPACE STATION 15</h1><small>Systems prototype · sprites / atmosphere / humanoids / items</small></div><small id="status">World ready</small></header>
 <main><section>
-<div class="toolbar"><button id="pause" class="primary">Pause simulation</button><button id="step">Step critter</button><button id="gasToggle">Gas overlay: off</button><button id="gasDisturb">Disturb gas (debug)</button></div>
+<div class="toolbar"><button id="pause" class="primary">Pause simulation</button><button id="step">Step critter</button><button id="gasToggle">Gas overlay: off</button><button id="gasDisturb">Disturb gas (debug)</button><button id="reset">Reset world</button></div>
 <div class="toolbar"><button id="hurtGen">Test hurt_gen</button><button id="hurtVital">Test hurt_vital</button><span class="hint">Move: WASD / arrows · switch hands: <kbd>X</kbd> · drop: <kbd>Q</kbd></span></div>
 <div id="board-wrap"><div id="board"></div></div><p class="hint">Origin (0,0) is bottom-left. Hover a tile to target a drop. Right-click entities or tiles for inspection and editing.</p>
 </section>
@@ -152,7 +152,7 @@ openDialog("Edit Properties · "+id,box,[["Cancel",close],["Apply changes",()=>{
 function addComp(id){const e=W.entities.get(id),box=document.createElement("div"),s=document.createElement("select");for(const n of Object.keys(COMPONENTS).filter(n=>!e.components[n]&&!COMPONENTS[n].required)){const o=document.createElement("option");o.value=n;o.textContent=n;s.append(o)}if(!s.options.length){alert("No available components.");return}box.append(field("Component",s));openDialog("Add Component · "+id,box,[["Cancel",close],["Add",()=>{e.components[s.value]=COMPONENTS[s.value].make();close();render();log(s.value+" added to "+id)},"primary"]])}
 function removeComp(id){const e=W.entities.get(id),names=Object.keys(e.components).filter(n=>!COMPONENTS[n]?.required&&!["Humanoid","Hands"].includes(n)),box=document.createElement("div"),s=document.createElement("select");for(const n of names){const o=document.createElement("option");o.value=n;o.textContent=n;s.append(o)}if(!s.options.length){alert("No removable components.");return}box.append(field("Component",s));openDialog("Remove Component · "+id,box,[["Cancel",close],["Remove",()=>{delete e.components[s.value];close();render();log(s.value+" removed from "+id)},"primary"]])}
 $("#pause").onclick=()=>{paused=!paused;$("#pause").textContent=paused?"Resume simulation":"Pause simulation";log(paused?"Mob movement paused.":"Mob movement resumed.")};
-$("#step").onclick=stepCritter;$("#gasToggle").onclick=()=>{gasOverlay=!gasOverlay;$("#gasToggle").textContent="Gas overlay: "+(gasOverlay?"on":"off");render()};
+$("#step").onclick=stepCritter;$("#reset").onclick=reset;$("#gasToggle").onclick=()=>{gasOverlay=!gasOverlay;$("#gasToggle").textContent="Gas overlay: "+(gasOverlay?"on":"off");render()};
 $("#gasDisturb").onclick=()=>{const t=tileAt(3,3);t.gas.N2+=Math.floor(t.gas.N2*.5);log("Debug: injected nitrogen into tile (3,3); diffusion will re-equilibrate the room.");render()};
 $("#hurtGen").onclick=()=>{const h=player();if(h)hurt_gen(h.id,12,"blunt")};$("#hurtVital").onclick=()=>{const h=player();if(h)hurt_vital(h.id,12,"blunt")};
 window.SS15={world:W,registries:{SPRITES,COMPONENTS,HUMANOID_DEFS,HP_TYPES},gas:{diffuse:diffuseGas,pressureKPa,summary:gasSummary},damage:{hurt_gen,hurt_vital,hurt_limb,hurt_organ},items:{spawn:spawnItem,pickUp,dropActive},organs:{isFunctional:organFunctional}};
